@@ -95,6 +95,49 @@ int deleteRear() {
 
     return x;
 }
+
+void addProcess() {
+    if (n == MAX) {
+        printf("Maximum process limit reached!\n");
+        return;
+    }
+
+    printf("Enter Process ID: ");
+    scanf("%d", &p[n].pid);
+
+    printf("Enter Arrival Time: ");
+    scanf("%d", &p[n].arrival);
+
+    printf("Enter Burst Time: ");
+    scanf("%d", &p[n].burst);
+
+    printf("Process Type (1 = Urgent, 0 = Normal): ");
+    scanf("%d", &p[n].urgent);
+
+    if (p[n].arrival < 0 || p[n].burst <= 0 || (p[n].urgent != 0 && p[n].urgent != 1)) {
+        printf("Invalid input! Process not added.\n");
+        return;
+    }
+
+    n++;
+    printf("Process Added Successfully!\n");
+}
+
+void displayProcesses() {
+    if (n == 0) {
+        printf("No Processes Available!\n");
+        return;
+    }
+
+    printf("\nPID\tArrival\tBurst\tType\n");
+    printf("--------------------------------\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%s\n",
+               p[i].pid, p[i].arrival, p[i].burst,
+               p[i].urgent == 1 ? "Urgent" : "Normal");
+    }
+}
+
 int main() {
     int choice = 0;
 
@@ -112,10 +155,10 @@ int main() {
         scanf("%d", &choice);
 
         switch (choice) {
-            // case 1: addProcess(); break;
-            // case 2: displayProcesses(); break;
-            // case 3: roundRobin(); break;
-            // case 4: dequeScheduling(); break;
+            case 1: addProcess(); break;
+            case 2: displayProcesses(); break;
+            case 3: roundRobin(); break;
+            case 4: dequeScheduling(); break;
             case 5:
                 printf("Exiting... Thank You!\n");
                 return 0;
