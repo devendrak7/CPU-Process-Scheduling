@@ -8,18 +8,38 @@ struct Process {
     int burst;
     int urgent; // Urgent (Front) =1, Normal (Rear) = 0
 };
-struct CircularQueue {
-    int data[MAX];
-    int front, rear, count;
-};
-
-struct Deque {
-    int data[MAX];
-    int front, rear, count;
-};
 
 struct Process p[MAX];
 int n = 0;
+
+int cq[MAX];
+int cqFront = -1, cqRear = -1;
+
+void enqueue(int x) {
+    if ((cqRear + 1) % MAX == cqFront) {
+        printf("Queue Full\n");
+        return;
+    }
+    if (cqFront == -1)
+        cqFront = cqRear = 0;
+    else
+        cqRear = (cqRear + 1) % MAX;
+
+    cq[cqRear] = x;
+}
+
+int dequeue() {
+    if (cqFront == -1)
+        return -1;
+
+    int x = cq[cqFront];
+    if (cqFront == cqRear)
+        cqFront = cqRear = -1;
+    else
+        cqFront = (cqFront + 1) % MAX;
+
+    return x;
+}
 
 int main() {
     int choice = 0;
