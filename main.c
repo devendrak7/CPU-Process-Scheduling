@@ -41,6 +41,60 @@ int dequeue() {
     return x;
 }
 
+int dq[MAX];
+int dqFront = -1, dqRear = -1;
+
+void insertRear(int x) {
+    if ((dqRear + 1) % MAX == dqFront) {
+        printf("Deque Full\n");
+        return;
+    }
+    if (dqFront == -1)
+        dqFront = dqRear = 0;
+    else
+        dqRear = (dqRear + 1) % MAX;
+
+    dq[dqRear] = x;
+}
+
+void insertFront(int x) {
+    if ((dqRear + 1) % MAX == dqFront) {
+        printf("Deque Full\n");
+        return;
+    }
+    if (dqFront == -1)
+        dqFront = dqRear = 0;
+    else
+        dqFront = (dqFront - 1 + MAX) % MAX;
+
+    dq[dqFront] = x;
+}
+
+int deleteFront() {
+    if (dqFront == -1)
+        return -1;
+
+    int x = dq[dqFront];
+    if (dqFront == dqRear)
+        dqFront = dqRear = -1;
+    else
+        dqFront = (dqFront + 1) % MAX;
+
+    return x;
+}
+
+int deleteRear() {
+    if (dqFront == -1)
+        return -1;
+
+    int x = dq[dqRear];
+    if (dqFront == dqRear)
+        dqFront = dqRear = -1;
+    else
+        dqRear = (dqRear - 1 + MAX) % MAX;
+
+    return x;
+}
 int main() {
     int choice = 0;
 
