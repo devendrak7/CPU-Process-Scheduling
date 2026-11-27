@@ -1,7 +1,26 @@
 #include <stdio.h>
 
+#define MAX 50
 
-// ================= MAIN MENU =================
+struct Process {
+    int pid;
+    int arrival;
+    int burst;
+    int urgent; // Urgent (Front) =1, Normal (Rear) = 0
+};
+struct CircularQueue {
+    int data[MAX];
+    int front, rear, count;
+};
+
+struct Deque {
+    int data[MAX];
+    int front, rear, count;
+};
+
+struct Process p[MAX];
+int n = 0;
+
 int main() {
     int choice = 0;
 
