@@ -1,3 +1,15 @@
+// **5 bilkul sahi hain**, bas **Turnaround Time** ke meaning me ek chhota sa correction hai:
+
+// * **Arrival Time (AT)** — ✅ **Sahi.** Ye ek timestamp (point in time) hai, duration nahi.
+// * **Burst Time (BT)** — ✅ **Sahi.** CPU par execute hone ka total duration.
+// * **Completion Time (CT)** — ✅ **Sahi.** Jis timestamp par process poora khatam hua.
+// * **Turnaround Time (TAT)** — ⚠️ **Formula sahi (`CT - AT`) **poore system me total kitni der raha** (Queue me wait + CPU par execution).
+// * Sirf queue me kitni der wait kiya, use **Waiting Time** kehte hain.
+
+
+// * **Waiting Time (WT)** — ✅ **Sahi.** `TAT - BT` (total time minus CPU execution time = ready queue me wait kiya hua time).
+// * **Response Time (RT)** — ✅ **Sahi.** `First time CPU milne ka time - AT`.
+
 #include <iostream>
 using namespace std;
 
@@ -71,21 +83,12 @@ int deleteRear() {
 }
 
 void addProcess() {
-    if (n == MAX) {
-        cout<<"Limit reached!"<<endl;
-        return;
-    }
     cout<<"Enter Process ID: ";
     cin>>p[n].pid;
     cout<<"Enter Burst Time: ";
     cin>>p[n].burst;
     cout<<"Type (1 = Urgent, 0 = Normal): ";
     cin>>p[n].urgent;
-
-    if (p[n].burst <= 0 || (p[n].urgent != 0 && p[n].urgent != 1)) {
-        cout<<"Invalid input!"<<endl;
-        return;
-    }
     n++;
     cout<<"Process Added!"<<endl;
 }
@@ -97,8 +100,7 @@ void displayProcesses() {
     }
     cout<<endl<<"PID\tBurst\tType"<<endl;
     for (int i = 0; i < n; i++) {
-        cout<<"P"<<p[i].pid<<"\t"<<p[i].burst<<"\t"
-            <<(p[i].urgent == 1 ? "Urgent" : "Normal")<<endl;
+        cout<<"P"<<p[i].pid<<"\t"<<p[i].burst<<"\t"<<(p[i].urgent == 1 ? "Urgent" : "Normal")<<endl;
     }
 }
 
@@ -108,47 +110,35 @@ void roundRobin() {
         return;
     }
 
-    int q, rem[MAX], ct[MAX];
+    int q, rem[MAX];
     cout<<"Enter Time Quantum: ";
     cin>>q;
-    if (q <= 0) {
-        cout<<"Invalid Quantum!"<<endl;
-        return;
-    }
 
     cqFront = cqRear = -1;
     for (int i = 0; i < n; i++) {
         rem[i] = p[i].burst;
-        enqueue(i); // Sabhi processes queue me daal do
+        enqueue(i);
     }
 
     int time = 0;
-    cout<<endl<<"--- Round Robin (Circular Queue) ---"<<endl<<"Gantt Chart: ";
+    cout<<endl<<"--- Round Robin (Circular Queue) ---"<<endl;
 
     while (cqFront != -1) {
         int k = dequeue();
-        int run = (rem[k] < q) ? rem[k] : q;
 
-        cout<<"| P"<<p[k].pid<<"("<<time<<"-"<<time + run<<") ";
-        time += run;
-        rem[k] -= run;
-
-        if (rem[k] > 0) enqueue(k); // Kaam bacha ho toh wapas rear me
-        else ct[k] = time;          // Khatam ho gaya toh CT save karo
+        if (rem[k] > q) {
+            cout<<"P"<<p[k].pid<<" runs ("<<time<<" to "<<time + q<<")"<<endl;
+            time = time + q;
+            rem[k] = rem[k] - q;
+            enqueue(k);
+        } else {
+            cout<<"P"<<p[k].pid<<" runs ("<<time<<" to "<<time + rem[k]<<") -> DONE"<<endl;
+            time = time + rem[k];
+            rem[k] = 0;
+            int wt = time - p[k].burst;
+            cout<<"   [CT="<<time<<", TAT="<<time<<", WT="<<wt<<"]"<<endl;
+        }
     }
-    cout<<"|"<<endl;
-
-    float avgWT = 0, avgTAT = 0;
-    cout<<endl<<"PID\tBT\tCT\tTAT\tWT"<<endl;
-    for (int i = 0; i < n; i++) {
-        int tat = ct[i];
-        int wt = tat - p[i].burst;
-        avgTAT += tat;
-        avgWT += wt;
-        cout<<"P"<<p[i].pid<<"\t"<<p[i].burst<<"\t"<<ct[i]<<"\t"<<tat<<"\t"<<wt<<endl;
-    }
-    cout<<endl<<"Avg TAT: "<<avgTAT / n<<endl;
-    cout<<"Avg WT : "<<avgWT / n<<endl;
 }
 
 void dequeScheduling() {
@@ -158,51 +148,20 @@ void dequeScheduling() {
     }
 
     dqFront = dqRear = -1;
-    int ct[MAX] = {0};
-
-    // Urgent -> Front, Normal -> Rear
     for (int i = 0; i < n; i++) {
         if (p[i].urgent == 1) insertFront(i);
         else insertRear(i);
     }
 
-    int cancel;
-    cout<<"Cancel last process from Rear? (1 = Yes, 0 = No): ";
-    cin>>cancel;
-    if (cancel == 1 && dqFront != -1) {
-        int rem = deleteRear();
-        cout<<"Process P"<<p[rem].pid<<" Cancelled!"<<endl;
-    }
+    int time = 0;
+    cout<<endl<<"--- Urgent/Normal Scheduling (Deque) ---"<<endl;
 
-    int time = 0, count = 0;
-    float avgWT = 0, avgTAT = 0;
-
-    cout<<endl<<"--- Urgent/Normal Scheduling (Deque) ---"<<endl<<"Gantt Chart: ";
     while (dqFront != -1) {
         int k = deleteFront();
-        cout<<"| P"<<p[k].pid<<"("<<time<<"-"<<time + p[k].burst<<") ";
-        time += p[k].burst;
-        ct[k] = time;
-        count++;
-    }
-    cout<<"|"<<endl;
-
-    cout<<endl<<"PID\tType\tBT\tCT\tTAT\tWT"<<endl;
-    for (int i = 0; i < n; i++) {
-        if (ct[i] == 0) {
-            cout<<"P"<<p[i].pid<<"\t"<<(p[i].urgent ? "Urgent" : "Normal")<<"\t"<<p[i].burst<<"\tCANCELLED"<<endl;
-            continue;
-        }
-        int tat = ct[i];
-        int wt = tat - p[i].burst;
-        avgTAT += tat;
-        avgWT += wt;
-        cout<<"P"<<p[i].pid<<"\t"<<(p[i].urgent ? "Urgent" : "Normal")<<"\t"<<p[i].burst<<"\t"<<ct[i]<<"\t"<<tat<<"\t"<<wt<<endl;
-    }
-
-    if (count > 0) {
-        cout<<endl<<"Avg TAT: "<<avgTAT / count<<endl;
-        cout<<"Avg WT : "<<avgWT / count<<endl;
+        cout<<"P"<<p[k].pid<<" runs ("<<time<<" to "<<time + p[k].burst<<")"<<endl;
+        time = time + p[k].burst;
+        int wt = time - p[k].burst;
+        cout<<"   [CT="<<time<<", TAT="<<time<<", WT="<<wt<<"]"<<endl;
     }
 }
 
